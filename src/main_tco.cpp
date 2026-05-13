@@ -3,6 +3,8 @@
 #include <array>
 #include <variant>
 #include <print>
+#include <fstream>
+#include <sstream>
 #include <iostream>
 
 import derkjs_impl;
@@ -12,6 +14,21 @@ constexpr std::string_view fancy_name = " _              __\n"
                                         "|_/(/_ | |< \\_|__)\n";
 constexpr std::size_t derkjs_gc_threshold = 144000; // ~ 2K heap objects
 constexpr int derkjs_heap_count = 4096;
+
+
+[[nodiscard]] std::string read_file(const std::string& file_path) {
+    std::ifstream reader {file_path};
+    std::ostringstream sout;
+    std::string line;
+
+    while (std::getline(reader, line)) {
+        sout << line << '\n';
+        line.clear();
+    }
+
+    return sout.str();
+}
+
 
 int main(int argc, char* argv[]) {
     using namespace DerkJS;
@@ -27,8 +44,8 @@ int main(int argc, char* argv[]) {
             .name = fancy_name,
             .author = "DrkWithT (GitHub)",
             .version_major = 0,
-            .version_minor = 6,
-            .version_patch = 1
+            .version_minor = 7,
+            .version_patch = 0
         },
         derkjs_heap_count // increase object count limit for VM if needed
     };
@@ -54,434 +71,63 @@ int main(int argc, char* argv[]) {
     }
 
     /// 2. Register keywords, operators, etc. for parser's lexer. This makes the lexer's configuration flexible. ///
-    driver.add_js_lexical("var", TokenTag::keyword_var);
-    driver.add_js_lexical("if", TokenTag::keyword_if);
-    driver.add_js_lexical("else", TokenTag::keyword_else);
-    driver.add_js_lexical("return", TokenTag::keyword_return);
-    driver.add_js_lexical("while", TokenTag::keyword_while);
-    driver.add_js_lexical("do", TokenTag::keyword_do);
-    driver.add_js_lexical("for", TokenTag::keyword_for);
-    driver.add_js_lexical("break", TokenTag::keyword_break);
-    driver.add_js_lexical("continue", TokenTag::keyword_continue);
-    driver.add_js_lexical("throw", TokenTag::keyword_throw);
-    driver.add_js_lexical("try", TokenTag::keyword_try);
-    driver.add_js_lexical("catch", TokenTag::keyword_catch);
-    driver.add_js_lexical("finally", TokenTag::keyword_finally);
-    driver.add_js_lexical("function", TokenTag::keyword_function);
-    driver.add_js_lexical("prototype", TokenTag::keyword_prototype);
-    driver.add_js_lexical("this", TokenTag::keyword_this);
-    driver.add_js_lexical("new", TokenTag::keyword_new);
-    driver.add_js_lexical("delete", TokenTag::keyword_delete);
-    driver.add_js_lexical("void", TokenTag::keyword_void);
-    driver.add_js_lexical("typeof", TokenTag::keyword_typeof);
-    driver.add_js_lexical("instanceof", TokenTag::keyword_instanceof);
-    driver.add_js_lexical("undefined", TokenTag::keyword_undefined);
-    driver.add_js_lexical("null", TokenTag::keyword_null);
-    driver.add_js_lexical("true", TokenTag::keyword_true);
-    driver.add_js_lexical("false", TokenTag::keyword_false);
-    driver.add_js_lexical("++", TokenTag::symbol_two_pluses);
-    driver.add_js_lexical("--", TokenTag::symbol_two_minuses);
-    driver.add_js_lexical("%", TokenTag::symbol_percent);
-    driver.add_js_lexical("*", TokenTag::symbol_times);
-    driver.add_js_lexical("/", TokenTag::symbol_slash);
-    driver.add_js_lexical("+", TokenTag::symbol_plus);
-    driver.add_js_lexical("-", TokenTag::symbol_minus);
-    driver.add_js_lexical("!", TokenTag::symbol_bang);
-    driver.add_js_lexical("==", TokenTag::symbol_equal);
-    driver.add_js_lexical("!=", TokenTag::symbol_bang_equal);
-    driver.add_js_lexical("===", TokenTag::symbol_strict_equal);
-    driver.add_js_lexical("!==", TokenTag::symbol_strict_bang_equal);
-    driver.add_js_lexical("<", TokenTag::symbol_less);
-    driver.add_js_lexical("<=", TokenTag::symbol_less_equal);
-    driver.add_js_lexical(">", TokenTag::symbol_greater);
-    driver.add_js_lexical(">=", TokenTag::symbol_greater_equal);
-    driver.add_js_lexical("&&", TokenTag::symbol_amps);
-    driver.add_js_lexical("||", TokenTag::symbol_pipes);
-    driver.add_js_lexical("=", TokenTag::symbol_assign);
-    driver.add_js_lexical("%=", TokenTag::symbol_percent_assign);
-    driver.add_js_lexical("*=", TokenTag::symbol_times_assign);
-    driver.add_js_lexical("/=", TokenTag::symbol_slash_assign);
-    driver.add_js_lexical("+=", TokenTag::symbol_plus_assign);
-    driver.add_js_lexical("-=", TokenTag::symbol_minus_assign);
+    std::flat_map<std::string_view, TokenTag> js_lexicals;
+    js_lexicals.emplace("var", TokenTag::keyword_var);
+    js_lexicals.emplace("if", TokenTag::keyword_if);
+    js_lexicals.emplace("else", TokenTag::keyword_else);
+    js_lexicals.emplace("return", TokenTag::keyword_return);
+    js_lexicals.emplace("while", TokenTag::keyword_while);
+    js_lexicals.emplace("do", TokenTag::keyword_do);
+    js_lexicals.emplace("for", TokenTag::keyword_for);
+    js_lexicals.emplace("break", TokenTag::keyword_break);
+    js_lexicals.emplace("continue", TokenTag::keyword_continue);
+    js_lexicals.emplace("throw", TokenTag::keyword_throw);
+    js_lexicals.emplace("try", TokenTag::keyword_try);
+    js_lexicals.emplace("catch", TokenTag::keyword_catch);
+    js_lexicals.emplace("finally", TokenTag::keyword_finally);
+    js_lexicals.emplace("function", TokenTag::keyword_function);
+    js_lexicals.emplace("prototype", TokenTag::keyword_prototype);
+    js_lexicals.emplace("this", TokenTag::keyword_this);
+    js_lexicals.emplace("new", TokenTag::keyword_new);
+    js_lexicals.emplace("delete", TokenTag::keyword_delete);
+    js_lexicals.emplace("void", TokenTag::keyword_void);
+    js_lexicals.emplace("typeof", TokenTag::keyword_typeof);
+    js_lexicals.emplace("instanceof", TokenTag::keyword_instanceof);
+    js_lexicals.emplace("undefined", TokenTag::keyword_undefined);
+    js_lexicals.emplace("null", TokenTag::keyword_null);
+    js_lexicals.emplace("true", TokenTag::keyword_true);
+    js_lexicals.emplace("false", TokenTag::keyword_false);
+    js_lexicals.emplace("++", TokenTag::symbol_two_pluses);
+    js_lexicals.emplace("--", TokenTag::symbol_two_minuses);
+    js_lexicals.emplace("%", TokenTag::symbol_percent);
+    js_lexicals.emplace("*", TokenTag::symbol_times);
+    js_lexicals.emplace("/", TokenTag::symbol_slash);
+    js_lexicals.emplace("+", TokenTag::symbol_plus);
+    js_lexicals.emplace("-", TokenTag::symbol_minus);
+    js_lexicals.emplace("!", TokenTag::symbol_bang);
+    js_lexicals.emplace("==", TokenTag::symbol_equal);
+    js_lexicals.emplace("!=", TokenTag::symbol_bang_equal);
+    js_lexicals.emplace("===", TokenTag::symbol_strict_equal);
+    js_lexicals.emplace("!==", TokenTag::symbol_strict_bang_equal);
+    js_lexicals.emplace("<", TokenTag::symbol_less);
+    js_lexicals.emplace("<=", TokenTag::symbol_less_equal);
+    js_lexicals.emplace(">", TokenTag::symbol_greater);
+    js_lexicals.emplace(">=", TokenTag::symbol_greater_equal);
+    js_lexicals.emplace("&&", TokenTag::symbol_amps);
+    js_lexicals.emplace("||", TokenTag::symbol_pipes);
+    js_lexicals.emplace("=", TokenTag::symbol_assign);
+    js_lexicals.emplace("%=", TokenTag::symbol_percent_assign);
+    js_lexicals.emplace("*=", TokenTag::symbol_times_assign);
+    js_lexicals.emplace("/=", TokenTag::symbol_slash_assign);
+    js_lexicals.emplace("+=", TokenTag::symbol_plus_assign);
+    js_lexicals.emplace("-=", TokenTag::symbol_minus_assign);
 
-    /// 3. Register bytecode compiler modules since the emission logic per AST type is mostly decoupled from the compiler state. ///
-    driver.add_expr_emitter(ExprNodeTag::primitive, std::make_unique<Backend::PrimitiveEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::object_literal, std::make_unique<Backend::ObjectLiteralEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::array_literal, std::make_unique<Backend::ArrayLiteralEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::lambda_literal, std::make_unique<Backend::LambdaLiteralEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::member_access, std::make_unique<Backend::MemberAccessEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::unary, std::make_unique<Backend::UnaryEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::binary, std::make_unique<Backend::BinaryEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::assign, std::make_unique<Backend::AssignEmitter>());
-    driver.add_expr_emitter(ExprNodeTag::call, std::make_unique<Backend::CallEmitter>());
+    std::string file_source = read_file(source_path);
 
-    driver.add_stmt_emitter(StmtNodeTag::stmt_expr_stmt, std::make_unique<Backend::ExprStmtEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_variables, std::make_unique<Backend::VariablesEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_if, std::make_unique<Backend::IfEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_return, std::make_unique<Backend::ReturnEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_while, std::make_unique<Backend::WhileEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_for_stepped, std::make_unique<Backend::ForSteppedEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_break, std::make_unique<Backend::BreakEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_continue, std::make_unique<Backend::ContinueEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_block, std::make_unique<Backend::BlockEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_throw, std::make_unique<Backend::ThrowEmitter>());
-    driver.add_stmt_emitter(StmtNodeTag::stmt_try_catch, std::make_unique<Backend::TryCatchEmitter>());
+    Lexer lexer {file_source, js_lexicals};
+    Parser parser;
 
-    /// 4.1 Prepare native prototypes as stubs. ///
+    auto ast = parser(lexer, source_path, file_source);
 
-    auto object_prototype_p = driver.add_native_object<Object>("Object::prototype", nullptr);
-    auto boolean_prototype_p = driver.add_native_object<Object>("Boolean::prototype", object_prototype_p);
-    auto number_prototype_p = driver.add_native_object<Object>("Number::prototype", object_prototype_p);
-    auto string_prototype_p = driver.add_native_object<Object>("String::prototype", object_prototype_p);
-    auto array_prototype_p = driver.add_native_object<Object>("Array::prototype", object_prototype_p);
-
-    auto function_prototype_p = driver.add_native_object<NativeFunction>(
-        "Function::prototype",
-        nullptr,
-        DerkJSNatives::native_function_dud,
-        object_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {0}
-    );
-
-    /// 4.2 Patch properties of native prototypes. These are VERY important for DerkJS to interpret certain scripts properly. ///
-
-    /// Object own items:
-    Core::NativePropertyStub object_props[] {
-        Core::NativePropertyStub {
-            .name_str = "create",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_object_create,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "freeze",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_object_freeze,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "getPrototypeOf",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_object_get_prototype_of,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    /// Object.prototype items
-    Core::NativePropertyStub object_prototype_props[] {
-        Core::NativePropertyStub {
-            .name_str = "hasOwnProperty",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_object_has_own_property,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "isPrototypeOf",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_object_is_prototype_of,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    Core::NativePropertyStub boolean_prototype_props[] {
-        Core::NativePropertyStub {
-            .name_str = "valueOf",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_boolean_value_of,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    /// Number.prototype items
-    Core::NativePropertyStub number_prototype_props[] {
-        Core::NativePropertyStub {
-            .name_str = "valueOf",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_number_value_of,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "toFixed",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_number_to_fixed,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    /// String.prototype items
-    Core::NativePropertyStub string_prototype_props[] {
-        Core::NativePropertyStub {
-            .name_str = "charCodeAt",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_str_charcode_at,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "substr",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_str_substr,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {2}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "substring",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_str_substring,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {2}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "trim",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_str_trim,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    /// Function.prototype items
-    Core::NativePropertyStub function_prototype_props[] {
-        Core::NativePropertyStub {
-            .name_str = "call",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_function_call,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    /// Array.prototype items
-    Core::NativePropertyStub array_prototype_props[] {
-        Core::NativePropertyStub {
-            .name_str = "push",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_array_push,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "join",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_array_join,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        },
-        Core::NativePropertyStub {
-            .name_str = "concat",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::native_array_concat,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    /// Date items
-    Core::NativePropertyStub date_props[] {
-        Core::NativePropertyStub {
-            .name_str = "now",
-            .item = std::make_unique<NativeFunction>(
-                function_prototype_p,
-                DerkJSNatives::clock_time_now,
-                function_prototype_p,
-                driver.get_length_key_str_p(),
-                Value {1}
-            )
-        }
-    };
-
-    auto object_ctor_p = driver.add_native_object<NativeFunction>(
-        "",
-        object_prototype_p,
-        DerkJSNatives::native_object_ctor,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto boolean_ctor_p = driver.add_native_object<NativeFunction>(
-        "",
-        boolean_prototype_p,
-        DerkJSNatives::native_boolean_ctor,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto number_ctor_p = driver.add_native_object<NativeFunction>(
-        "",
-        number_prototype_p,
-        DerkJSNatives::native_number_ctor,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto string_ctor_p = driver.add_native_object<NativeFunction>(
-        "",
-        string_prototype_p,
-        DerkJSNatives::native_str_ctor,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto array_ctor_p = driver.add_native_object<NativeFunction>(
-        "",
-        array_prototype_p,
-        DerkJSNatives::native_array_ctor,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto function_ctor_p = driver.add_native_object<NativeFunction>(
-        "",
-        function_prototype_p,
-        DerkJSNatives::native_function_ctor,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto console_p = driver.add_native_object<Object>("", object_prototype_p);
-    auto date_p = driver.add_native_object<Object>("", object_prototype_p);
-
-    auto parse_int_fn_p = driver.add_native_object<NativeFunction>(
-        "",
-        function_prototype_p,
-        DerkJSNatives::native_parse_int,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {2}
-    );
-
-    auto parse_float_fn_p = driver.add_native_object<NativeFunction>(
-        "",
-        function_prototype_p,
-        DerkJSNatives::native_parse_float,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    auto native_print_fn_p = driver.add_native_object<NativeFunction>(
-        "",
-        function_prototype_p,
-        DerkJSNatives::native_print,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {0}
-    );
-
-    auto native_read_line_fn_p = driver.add_native_object<NativeFunction>(
-        "",
-        function_prototype_p,
-        DerkJSNatives::native_read_line,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {0}
-    );
-
-    auto native_to_int32_p = driver.add_native_object<NativeFunction>(
-        "",
-        function_prototype_p,
-        DerkJSNatives::native_to_int32,
-        function_prototype_p,
-        driver.get_length_key_str_p(),
-        Value {1}
-    );
-
-    /// Patch prototypes & alias built-in globals ///
-
-    driver.patch_native_object(object_prototype_p, string_prototype_p, std::to_array(std::move(object_prototype_props)));
-    driver.patch_native_object(object_ctor_p, string_prototype_p, std::to_array(std::move(object_props)));
-    driver.add_native_object_alias("Object", object_ctor_p);
-
-    driver.patch_native_object(boolean_prototype_p, string_prototype_p, std::to_array(std::move(boolean_prototype_props)));
-    driver.add_native_object_alias("Boolean", boolean_ctor_p);
-
-    driver.patch_native_object(number_prototype_p, string_prototype_p, std::to_array(std::move(number_prototype_props)));
-    driver.add_native_object_alias("Number", number_ctor_p);
-
-    driver.patch_native_object(string_prototype_p, string_prototype_p, std::to_array(std::move(string_prototype_props)));
-    driver.add_native_object_alias("String", string_ctor_p);
-
-    driver.patch_native_object(array_prototype_p, string_prototype_p, std::to_array(std::move(array_prototype_props)));
-    driver.add_native_object_alias("Array", array_ctor_p);
-
-    driver.patch_native_object(function_prototype_p, string_prototype_p, std::to_array(std::move(function_prototype_props)));
-    driver.add_native_object_alias("Function", function_ctor_p);
-
-    driver.add_native_object_alias("console", console_p);
-
-    driver.patch_native_object(date_p, string_prototype_p, std::to_array(std::move(date_props)));
-    driver.add_native_object_alias("Date", date_p);
-
-    driver.add_native_object_alias("parseInt", parse_int_fn_p);
-    driver.add_native_object_alias("parseFloat", parse_float_fn_p);
-    driver.add_native_object_alias("nativePrint", native_print_fn_p);
-    driver.add_native_object_alias("nativeReadLine", native_read_line_fn_p);
-    driver.add_native_object_alias("toInt32", native_to_int32_p);
-
-    /// 6. Run the script after all configuration. ///
-
-    return driver.run(source_path, derkjs_gc_threshold);
+    return ast.has_value() ? 0 : 1;
 }
