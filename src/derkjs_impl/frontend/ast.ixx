@@ -8,9 +8,9 @@ export module frontend.ast;
 
 export import frontend.lexicals;
 
-export namespace DerkJS {
+namespace DerkJS::Frontend {
     /// NOTE: runtime tag of AST expression types for looking up bytecode generation handlers in `bc_generate.ixx`!
-    enum class ExprNodeTag : uint8_t {
+    export enum class ExprNodeTag : uint8_t {
         primitive, object_literal, array_literal, lambda_literal,
         member_access,
         unary, binary,
@@ -18,7 +18,7 @@ export namespace DerkJS {
         last
     };
 
-    enum class StmtNodeTag : uint8_t {
+    export enum class StmtNodeTag : uint8_t {
         stmt_expr_stmt,
         stmt_variables,
         stmt_if, stmt_return, stmt_while, stmt_for_stepped, stmt_break, stmt_continue, stmt_block,
@@ -26,7 +26,7 @@ export namespace DerkJS {
         last
     };
 
-    enum class AstOp : uint8_t {
+    export enum class AstOp : uint8_t {
         ast_op_noop,
         ast_op_prefix_inc,      // prefix '++' operator
         ast_op_prefix_dec,      // prefix '--' operator
@@ -64,7 +64,7 @@ export namespace DerkJS {
 
     /// BEGIN FORWARD DECLS ///
 
-    template <typename ... StmtKind>
+    export template <typename ... StmtKind>
     struct StmtNode {
         std::variant<StmtKind...> data;
         int src_id;
@@ -74,28 +74,28 @@ export namespace DerkJS {
     };
 
     /// NOTE: utility type for function parameter (rest / single)
-    struct Param {
+    export struct Param {
         Token token;
         bool is_rest;
     };
 
-    struct ExprStmt;
-    struct VarDecl;
-    struct Variables;
-    struct If;
-    struct Return;
-    struct While;
-    struct ForStepped; // for (<init>; <cond>; <update>) {}
-    struct Break;
-    struct Continue;
-    struct Block;
-    struct Throw;
-    struct TryCatch;
+    export struct ExprStmt;
+    export struct VarDecl;
+    export struct Variables;
+    export struct If;
+    export struct Return;
+    export struct While;
+    export struct ForStepped; // for (<init>; <cond>; <update>) {}
+    export struct Break;
+    export struct Continue;
+    export struct Block;
+    export struct Throw;
+    export struct TryCatch;
 
-    using Stmt = StmtNode<ExprStmt, Variables, If, Return, While, ForStepped, Break, Continue, Block, Throw, TryCatch>;
-    using StmtPtr = std::unique_ptr<Stmt>;
+    export using Stmt = StmtNode<ExprStmt, Variables, If, Return, While, ForStepped, Break, Continue, Block, Throw, TryCatch>;
+    export using StmtPtr = std::unique_ptr<Stmt>;
 
-    template <typename ... ExprKind>
+    export template <typename ... ExprKind>
     struct ExprNode {
         std::variant<ExprKind...> data;
         int src_id;
@@ -104,18 +104,18 @@ export namespace DerkJS {
         ExprNodeTag tag;
     };
 
-    struct Primitive;
-    struct ObjectLiteral;
-    struct ArrayLiteral;
-    struct LambdaLiteral;
-    struct MemberAccess;
-    struct Unary;
-    struct Binary;
-    struct Assign;
-    struct Call;
+    export struct Primitive;
+    export struct ObjectLiteral;
+    export struct ArrayLiteral;
+    export struct LambdaLiteral;
+    export struct MemberAccess;
+    export struct Unary;
+    export struct Binary;
+    export struct Assign;
+    export struct Call;
 
-    using Expr = ExprNode<Primitive, ObjectLiteral, ArrayLiteral, LambdaLiteral, MemberAccess, Unary, Binary, Assign, Call>;
-    using ExprPtr = std::unique_ptr<Expr>;
+    export using Expr = ExprNode<Primitive, ObjectLiteral, ArrayLiteral, LambdaLiteral, MemberAccess, Unary, Binary, Assign, Call>;
+    export using ExprPtr = std::unique_ptr<Expr>;
 
     /// BEGIN NODE DEFINITIONS ///
 
@@ -227,11 +227,11 @@ export namespace DerkJS {
 
     /// BEGIN AST WRAPPER ///
 
-    struct SourcedAst {
+    export struct SourcedAst {
         std::string source_filename;
         StmtPtr decl;
         int src_id;
     };
 
-    using ASTUnit = std::vector<SourcedAst>;
+    export using ASTUnit = std::vector<SourcedAst>;
 }

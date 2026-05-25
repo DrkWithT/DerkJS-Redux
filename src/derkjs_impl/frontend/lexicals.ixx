@@ -7,8 +7,8 @@ module;
 
 export module frontend.lexicals;
 
-export namespace DerkJS {
-    enum class TokenTag : uint8_t {
+export namespace DerkJS::Frontend {
+    export enum class TokenTag : uint8_t {
         unknown,
         spaces,
         line_comment,
@@ -81,12 +81,12 @@ export namespace DerkJS {
         eof,
     };
 
-    struct LexicalItem {
+    export struct LexicalItem {
         std::string_view lexeme;
         TokenTag tag;
     };
 
-    struct Token {
+    export struct Token {
         TokenTag tag;
         int start;
         int length;
@@ -115,7 +115,7 @@ export namespace DerkJS {
         }
     };
 
-    class Lexer {
+    export class Lexer {
     private:
         // Maps unique, special lexemes to keywords & operators. All string_views here MUST view string literals, having lifetimes akin to Rust's `&'static str`.
         std::flat_map<std::string_view, TokenTag> m_specials;

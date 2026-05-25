@@ -15,8 +15,8 @@ export module frontend.parse;
 
 import frontend.ast;
 
-export namespace DerkJS {
-    enum class SyntaxTag: uint8_t {
+namespace DerkJS::Frontend {
+    export enum class SyntaxTag: uint8_t {
         expr_primary,
         expr_object,
         expr_lambda,
@@ -64,7 +64,7 @@ export namespace DerkJS {
         return std::string_view {syntax_names.at(tag_id)};
     }
 
-    class Parser {
+    export class Parser {
     private:
         Token m_previous;
         Token m_current;

@@ -11,33 +11,6 @@ target_sources(
     src/derkjs_impl/frontend/lexicals.ixx
     src/derkjs_impl/frontend/ast.ixx
     src/derkjs_impl/frontend/parse.ixx
-    src/derkjs_impl/backend/bc_generate.ixx
-    src/derkjs_impl/backend/expr_gen.ixx
-    src/derkjs_impl/backend/stmt_gen.ixx
-    src/derkjs_impl/core/polyfills.ixx
-    src/derkjs_impl/core/driver.ixx
-    src/derkjs_impl/meta/enums.ixx
-    src/derkjs_impl/runtime/objects.ixx
-    src/derkjs_impl/runtime/boolean.ixx
-    src/derkjs_impl/runtime/number.ixx
-    src/derkjs_impl/runtime/object.ixx
-    src/derkjs_impl/runtime/arrays.ixx
-    src/derkjs_impl/runtime/callables.ixx
-    src/derkjs_impl/runtime/strings.ixx
-    src/derkjs_impl/runtime/value.ixx
-    src/derkjs_impl/runtime/bytecode.ixx
-    src/derkjs_impl/runtime/gc.ixx
-    src/derkjs_impl/runtime/context.ixx
-    src/derkjs_impl/runtime/op_handlers.ixx
-    src/derkjs_impl/runtime/vm.ixx
-    src/derkjs_impl/runtime/intrinsics/routines.ixx
-    src/derkjs_impl/runtime/intrinsics/conversions.ixx
-    src/derkjs_impl/runtime/intrinsics/boolean_natives.ixx
-    src/derkjs_impl/runtime/intrinsics/number_natives.ixx
-    src/derkjs_impl/runtime/intrinsics/string_natives.ixx
-    src/derkjs_impl/runtime/intrinsics/object_natives.ixx
-    src/derkjs_impl/runtime/intrinsics/array_natives.ixx
-    src/derkjs_impl/runtime/intrinsics/function_natives.ixx
 )
 
 add_executable(derkjs_tco src/main_tco.cpp)
