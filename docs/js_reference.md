@@ -1,28 +1,24 @@
-### JS Reference Design
+### JS References & Objects
 
-#### General Semantics:
- - For assignment: `Value` should be able to handle local variable references, using a `Value*` with metadata.
-    - **NOTE:** Every value assignment only succeeds when `[[Writable]]` is ON.
- - For property accesses: See below notes.
- - For `delete` operator: TODO!
+#### Objects
+ - Collection of properties (keys to values)
+ - `this` is a reference to a current object's environment of keys to values.
+ - Methods just take an implicit `this` arg or explicit `thisArg` via `Function.prototype.call(thisArg, ...args)`
+ - Every object has a hidden `[[prototype]]` that usually provides methods or hidden fields.
+   - Functions are objects too, having a for-instance `prototype` that's used when they're called with `new` as ctors.
+   - Prototypes _are_ objects!
+   - Captured variables can be found via chasing upwards through environments.
+   - Closures can be wrapper objects around a function and preserved environment.
 
-#### PropEntry:
- - Optional function pointer to a mutation handler... This eases `Array.length`.
- - Struct fields: `Key, Value, Handler?` (flags come from the value)
-
-#### AttrMask (value, object, or property metadata):
- - ~~All objects and simple Values should have a unified metadata system of 1 - 8 flags:~~
-    - F0: writable
-    - F1: configurable
-    - F2: enumerable
-    - F3: accessor (for handling accessor mutation)
-    - **NOTE:** Default flags are `F0, F1`. Only Arrays and Objects have `F2` on.
-
-#### PropertyDescriptor:
- - `PropertyDescriptor` should be redone:
-    - Contains the key `Value`
-    - Contains the parent object pointer (the "Base")
-    - Contains the property value's pointer
-    - Flags such as `[[Writable]]` are viewed from the `Value`.
-    - `get_value`, `set_value`, and `ref_value` methods:
-        - **NOTE:** On usage of `update_on_accessor_mut(const Value& key, ...)`, this should lookup the `PropEntry<Value, Value>` by reference and invoke its `handler` member if `F3 == ON`.
+#### PropertyDescriptor semantics:
+ - Provides a model of any object property with metadata about its usage.
+ - 3 types: data (normal), accessor, or generic (an undefined placeholder property)
+   - Data:
+      - Has `[[writable]], [[configurable]], [[enumerable]]` and `[[value]]`.
+      - Example: `obj.foo`
+   - Accessor:
+      - Has `[[get]], [[set]]` in place of `[[value]]`, excluding `[[writable]]`.
+      - `get` and `set` are function references / values.
+      - Example: `get foo() {return this.f; }` and `set foo(arg) {this.f = arg;}`
+ - Usage:
+   - All variable environments _are_ objects with property descriptors.
